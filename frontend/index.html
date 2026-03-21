@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM Clientes</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">CRM</div>
+        <div>
+          <h2>ClientFlow</h2>
+          <p>Gestión comercial</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" onclick="showScreen('dashboard', this)">Inicio</button>
+        <button class="nav-btn" onclick="showScreen('register', this)">Registrar cliente</button>
+        <button class="nav-btn" onclick="showScreen('list', this)">Lista de clientes</button>
+        <button class="nav-btn" onclick="showScreen('signup', this)">Registrarse</button>
+        <button class="nav-btn" onclick="logout()">Cerrar sesión</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>CRM Clientes</h1>
+          <p>Administra tus clientes de forma rápida y ordenada</p>
+        </div>
+      </header>
+
+      <section id="login" class="screen active">
+        <div class="card">
+          <div class="section-header">
+            <h2>Inicio de sesión</h2>
+            <p>Accede a tu cuenta para gestionar clientes</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Correo</label>
+              <input id="loginEmail" type="email" placeholder="correo@ejemplo.com" />
+            </div>
+
+            <div class="input-group">
+              <label>Contraseña</label>
+              <input id="loginPassword" type="password" placeholder="Contraseña" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-primary" onclick="loginUser()">
+              Iniciar sesión
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="screen">
+        <div class="cards">
+          <div class="card stat-card">
+            <span>Total de clientes</span>
+            <strong id="totalClients">0</strong>
+          </div>
+
+          <div class="card info-card">
+            <h3>Resumen</h3>
+            <p>
+              Desde aquí puedes registrar, editar, listar, filtrar y eliminar clientes.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="signup" class="screen">
+        <div class="card">
+          <div class="section-header">
+            <h2>Crear cuenta</h2>
+            <p>Regístrate para acceder al CRM</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label>Nombre</label>
+              <input id="userName" type="text" placeholder="Tu nombre" />
+            </div>
+
+            <div class="input-group">
+              <label>Email</label>
+              <input id="userEmail" type="email" placeholder="correo@email.com" />
+            </div>
+
+            <div class="input-group">
+              <label>Contraseña</label>
+              <input id="userPassword" type="password" placeholder="Contraseña" />
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-primary" onclick="registerUser()">
+              Registrarse
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="register" class="screen">
+        <div class="card">
+          <div class="section-header">
+            <h2 id="formTitle">Registrar cliente</h2>
+            <p>Completa la información del cliente</p>
+          </div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="name">Nombre completo</label>
+              <input id="name" type="text" placeholder="Ej: Juan Camilo Peña" />
+            </div>
+
+            <div class="input-group">
+              <label for="email">Correo electrónico</label>
+              <input id="email" type="email" placeholder="Ej: correo@ejemplo.com" />
+            </div>
+
+            <div class="input-group">
+              <label for="phone">Teléfono</label>
+              <input id="phone" type="text" placeholder="Ej: 3013031613" />
+            </div>
+
+            <div class="input-group">
+              <label for="segment">Segmento</label>
+              <select id="segment">
+                <option value="General">General</option>
+                <option value="VIP">VIP</option>
+                <option value="Frecuente">Frecuente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions-row">
+            <button class="btn btn-primary" onclick="saveClient()">Guardar</button>
+            <button class="btn btn-secondary" onclick="clearForm()">Limpiar</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="list" class="screen">
+        <div class="card">
+          <div class="section-header list-head">
+            <div>
+              <h2>Lista de clientes</h2>
+              <p>Consulta y administra los clientes registrados</p>
+            </div>
+
+            <div class="filters">
+              <input
+                id="search"
+                type="text"
+                placeholder="Buscar por nombre..."
+                onkeyup="loadClients()"
+              />
+
+              <select id="filterSegment" onchange="loadClients()">
+                <option value="">Todos los segmentos</option>
+                <option value="General">General</option>
+                <option value="VIP">VIP</option>
+                <option value="Frecuente">Frecuente</option>
+              </select>
+
+              <button class="btn btn-secondary" onclick="clearFilters()">
+                Limpiar filtros
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="table">
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Teléfono</th>
+                  <th>Segmento</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
