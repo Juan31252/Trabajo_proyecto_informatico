@@ -362,6 +362,11 @@ async function loadClients() {
           </select>
         </td>
         <td class="actions-cell">
+          <button class="edit-btn purchase-btn" onclick="addPurchase(${c.id})">Compra</button>
+          
+          <button class="edit-btn history-btn" onclick="viewPurchases(${c.id}, '${safeJs(c.name)}')">Historial</button>
+
+
           <button
             class="edit-btn"
             data-id="${c.id}"
@@ -436,6 +441,85 @@ function logout() {
   document.getElementById("loginPassword").value = "";
 
   showScreen("login");
+}
+
+
+// Función de clasificación
+async function addPurchase(clientId) {
+  if (!confirm("¿Registrar una compra para este cliente?")) return;
+
+  try {
+    const res = await fetch(`${API}/purchases`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        client_id: clientId,
+        amount: 1
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.detail || "Error registrando compra");
+    }
+
+    alert("Compra registrada");
+
+    loadClients();
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
+}
+
+
+//Ver historial de compras
+async function viewPurchases(clientId, clientName) {
+  try {
+    const res = await fetch(`${API}/purchases/${clientId}`);
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error("Error cargando compras");
+    }
+
+    const tbody = document.getElementById("purchasesTable");
+    const title = document.getElementById("clientName");
+
+    tbody.innerHTML = "";
+    title.textContent = "Cliente: " + clientName;
+
+    if (data.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="2" style="text-align:center;color:#64748b;">
+            No hay compras registradas
+          </td>
+        </tr>
+      `;
+    } else {
+      data.forEach(p => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${new Date(p.date).toLocaleString()}</td>
+          <td>${p.amount}</td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    showScreen("purchases");
+
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
 }
 
 checkLogin();

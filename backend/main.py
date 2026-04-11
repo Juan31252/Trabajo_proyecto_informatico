@@ -4,6 +4,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, EmailStr
 import sqlite3
+from datetime import datetime
 
 app = FastAPI(title="CRM Clientes API")
 
@@ -46,13 +47,22 @@ def init_db():
         password TEXT NOT NULL
     )
     """)
+    
+    conn.execute("""
+    CREATE TABLE IF NOT EXISTS purchases(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        client_id INTEGER,
+        amount REAL,
+        date TEXT,
+        FOREIGN KEY(client_id) REFERENCES clients(id)
+    )
+    """)
 
     conn.commit()
     conn.close()
 
 
 init_db()
-
 
 class Client(BaseModel):
     name: str | None = None
@@ -71,6 +81,9 @@ class UserLogin(BaseModel):
     email: EmailStr
     password: str
 
+class Purchase(BaseModel):
+    client_id: int
+    amount: float
 
 @app.get("/")
 def home():
@@ -180,6 +193,29 @@ def create_client(client: Client):
         conn.close()
 
 
+
+@app.post("/purchases")
+def add_purchase(p: Purchase):
+    conn = get_conn()
+
+    try:
+        conn.execute(
+            "INSERT INTO purchases(client_id, amount, date) VALUES(?, ?, ?)",
+            (p.client_id, p.amount, datetime.now().isoformat())
+        )
+        conn.commit()
+
+        classify_client(p.client_id)
+
+        return {"message": "Compra registrada y cliente actualizado"}
+
+    finally:
+        conn.close()
+
+
+
+
+
 @app.get("/clients")
 def list_clients(search: str = "", segment: str = ""):
     conn = get_conn()
@@ -203,6 +239,27 @@ def list_clients(search: str = "", segment: str = ""):
 
     finally:
         conn.close()
+
+
+@app.get("/purchases/{client_id}")
+def get_purchases(client_id: int):
+    conn = get_conn()
+
+    try:
+        rows = conn.execute(
+            "SELECT * FROM purchases WHERE client_id = ? ORDER BY date DESC",
+            (client_id,)
+        ).fetchall()
+
+        return [dict(row) for row in rows]
+
+    finally:
+        conn.close()
+
+
+
+
+
 
 
 @app.put("/clients/{client_id}")
@@ -264,3 +321,34 @@ def delete_client(client_id: int):
 
     finally:
         conn.close()
+        
+
+
+# Función de clasificación
+def classify_client(client_id):
+    conn = get_conn()
+
+    try:
+        total = conn.execute("""
+            SELECT COUNT(*) as total 
+            FROM purchases 
+            WHERE client_id = ?
+            AND date >= datetime('now', '-30 days')
+        """, (client_id,)).fetchone()["total"]
+
+        if total >= 10:
+            segment = "VIP"
+        elif total >= 5:
+            segment = "Frecuente"
+        else:
+            segment = "General"
+
+        conn.execute(
+            "UPDATE clients SET segment = ? WHERE id = ?",
+            (segment, client_id)
+        )
+        conn.commit()
+
+    finally:
+        conn.close()
+        

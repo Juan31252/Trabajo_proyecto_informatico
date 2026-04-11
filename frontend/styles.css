@@ -315,6 +315,23 @@ tbody tr:hover td {
   background: var(--danger-hover);
 }
 
+.purchase-btn {
+  background: #22c55e; /* verde */
+}
+
+.purchase-btn:hover {
+  background: #16a34a;
+}
+
+.history-btn {
+  background: #a855f7; /* morado */
+}
+
+.history-btn:hover {
+  background: #9333ea;
+}
+
+
 @media (max-width: 980px) {
   .app {
     grid-template-columns: 1fr;
